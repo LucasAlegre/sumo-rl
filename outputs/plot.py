@@ -42,13 +42,14 @@ def moving_average(interval, window_size):
 def plot_df(df, color, xaxis, yaxis, ma=1, label=""):
     df[yaxis] = pd.to_numeric(df[yaxis], errors="coerce")  # convert NaN string to NaN value
 
-    mean = df.groupby(xaxis).mean()[yaxis]
-    std = df.groupby(xaxis).std()[yaxis]
+    grouped = df.groupby(xaxis)[yaxis]
+    mean = grouped.mean()
+    std = grouped.std()
+    x = mean.index.to_numpy()
     if ma > 1:
         mean = moving_average(mean, ma)
         std = moving_average(std, ma)
 
-    x = df.groupby(xaxis)[xaxis].mean().keys().values
     plt.plot(x, mean, label=label, color=color, linestyle=next(dashes_styles))
     plt.fill_between(x, mean + std, mean - std, alpha=0.25, color=color, rasterized=True)
 
@@ -66,7 +67,7 @@ if __name__ == "__main__":
     prs.add_argument("-yaxis", type=str, default="system_total_waiting_time", help="The column to plot.\n")
     prs.add_argument("-xaxis", type=str, default="step", help="The x axis.\n")
     prs.add_argument("-ma", type=int, default=1, help="Moving Average Window.\n")
-    prs.add_argument("-sep", type=str, default=",", help="Values separator on file.\n")
+    prs.add_argument("-sep", type=str, help="CSV separator. Detects the separator by default.")
     prs.add_argument("-xlabel", type=str, default="Time step (seconds)", help="X axis label.\n")
     prs.add_argument("-ylabel", type=str, default="Total waiting time (s)", help="Y axis label.\n")
     prs.add_argument("-output", type=str, default=None, help="PDF output filename.\n")
@@ -80,7 +81,11 @@ if __name__ == "__main__":
     for file in args.f:
         main_df = pd.DataFrame()
         for f in glob.glob(file + "*"):
-            df = pd.read_csv(f, sep=args.sep)
+            df = pd.read_csv(f, sep=args.sep, engine="python" if args.sep is None else None)
+            missing = sorted({args.xaxis, args.yaxis} - set(df.columns))
+            if missing:
+                columns = ", ".join(df.columns)
+                prs.error(f"{f} is missing plot columns {', '.join(missing)}. Available columns are {columns}.")
             if main_df.empty:
                 main_df = df
             else:
