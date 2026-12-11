@@ -204,6 +204,8 @@ python experiments/dqn_2way-single-intersection.py
 ```bash
 python outputs/plot.py -f outputs/4x4grid/ppo_conn0_ep2
 ```
+
+The plotting script detects the CSV separator. Pass `-sep` to set it explicitly. Use `-yaxis` to select a different metric column from the CSV.
 <p align="center">
 <img src="outputs/result.png" align="center" width="50%"/>
 </p>
