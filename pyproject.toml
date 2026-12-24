@@ -27,7 +27,7 @@ rendering = ["pyvirtualdisplay"]
 all = [
    "pyvirtualdisplay",
 ]
-testing = ["pytest ==7.1.3"]
+testing = ["pytest >=7.1.3"]
 
 [project.urls]
 Homepage = "https://lucasalegre.github.io/sumo-rl"
