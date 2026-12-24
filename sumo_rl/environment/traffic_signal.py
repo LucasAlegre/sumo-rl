@@ -208,7 +208,7 @@ class TrafficSignal:
 
     def compute_reward(self) -> Union[float, np.ndarray]:
         """Computes the reward of the traffic signal. If it is a list of rewards, it returns a numpy array."""
-        if self.reward_dim == 1:
+        if self.reward_dim == 1 and self.reward_weights is None:
             self.last_reward = self.reward_list[0](self)
         else:
             self.last_reward = np.array([reward_fn(self) for reward_fn in self.reward_list], dtype=np.float32)
