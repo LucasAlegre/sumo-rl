@@ -110,8 +110,9 @@ class TrafficSignal:
         self.lanes = list(
             dict.fromkeys(self.sumo.trafficlight.getControlledLanes(self.id))
         )  # Remove duplicates and keep order
-        self.out_lanes = [link[0][1] for link in self.sumo.trafficlight.getControlledLinks(self.id) if link]
-        self.out_lanes = list(set(self.out_lanes))
+        self.out_lanes = list(
+            dict.fromkeys(link[1] for links in self.sumo.trafficlight.getControlledLinks(self.id) for link in links)
+        )  # Remove duplicates and keep order
         self.lanes_length = {lane: self.sumo.lane.getLength(lane) for lane in self.lanes + self.out_lanes}
 
         self.observation_space = self.observation_fn.observation_space()
