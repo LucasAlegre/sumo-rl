@@ -27,6 +27,20 @@ def test_parallel_api():
     env.close()
 
 
+def test_agent_infos():
+    env = sumo_rl.env(
+        net_file="sumo_rl/nets/4x4-Lucas/4x4.net.xml",
+        route_file="sumo_rl/nets/4x4-Lucas/4x4c1c2c1c2.rou.xml",
+        num_seconds=100,
+    )
+    env.reset()
+    for agent in env.agents:
+        keys = {key for key in env.infos[agent] if not key.startswith("system")}
+        assert keys == {f"{agent}_stopped", f"{agent}_accumulated_waiting_time", f"{agent}_average_speed"}
+    env.close()
+
+
 if __name__ == "__main__":
     test_api()
     test_parallel_api()
+    test_agent_infos()
